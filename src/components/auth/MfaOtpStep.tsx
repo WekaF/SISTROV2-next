@@ -19,6 +19,7 @@ export default function MfaOtpStep({ username, companycode, onVerified, onBack, 
   const [sending, setSending]     = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [sent, setSent]           = useState(false);
+  const [passwordChangeUrl, setPasswordChangeUrl] = useState("");
 
   async function sendOtp(selectedMethod: "email" | "sms") {
     setSending(true);
@@ -56,7 +57,9 @@ export default function MfaOtpStep({ username, companycode, onVerified, onBack, 
         body: JSON.stringify({ username, companycode, code: otpCode.trim() }),
       });
       const data = await res.json();
-      if (!data.success) {
+      if (data.redirectUrl) {
+        setPasswordChangeUrl(/^https?:\/\//i.test(data.redirectUrl) ? data.redirectUrl : "");
+      } else if (!data.success) {
         setError(data.message || "Kode OTP tidak valid.");
       } else {
         onVerified(data.mfaToken);
@@ -66,6 +69,32 @@ export default function MfaOtpStep({ username, companycode, onVerified, onBack, 
     } finally {
       setVerifying(false);
     }
+  }
+
+  if (passwordChangeUrl) {
+    return (
+      <div className="flex flex-col flex-1 w-full max-w-md mx-auto text-gray-900 dark:text-white">
+        <div className="mb-8">
+          <h1 className="text-2xl font-bold text-gray-800 dark:text-white mb-2">Wajib Ganti Password</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            Akun Identik Anda mewajibkan penggantian password sebelum dapat login.
+          </p>
+        </div>
+        <a
+          href={passwordChangeUrl}
+          className="w-full py-3 text-center bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-700 hover:to-brand-600 text-white font-semibold text-sm rounded-xl"
+        >
+          Ganti Password Sekarang
+        </a>
+        <button
+          type="button"
+          onClick={onBack}
+          className="w-full mt-6 text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+        >
+          Kembali ke halaman login
+        </button>
+      </div>
+    );
   }
 
   return (
