@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { API_BASE } from "@/lib/api-client";
 import MfaOtpStep from "@/components/auth/MfaOtpStep";
+import { isHttpUrl, PASSWORD_CHANGE_URL_INVALID } from "@/lib/utils";
 
 export default function SignInForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -53,10 +54,10 @@ export default function SignInForm() {
         router.push(callbackUrl);
       } else if (typeof json.error === "string" && json.error.startsWith("PASSWORD_CHANGE_REQUIRED::")) {
         const url = json.error.slice("PASSWORD_CHANGE_REQUIRED::".length);
-        if (/^https?:\/\//i.test(url)) {
+        if (isHttpUrl(url)) {
           setPasswordChangeUrl(url);
         } else {
-          setError("Tautan ganti password tidak valid, hubungi admin.");
+          setError(PASSWORD_CHANGE_URL_INVALID);
         }
       } else {
         setError(json.error || "Gagal login otomatis, silakan login manual.");
@@ -109,10 +110,10 @@ export default function SignInForm() {
       }
       if (result.error.startsWith("PASSWORD_CHANGE_REQUIRED::")) {
         const url = result.error.slice("PASSWORD_CHANGE_REQUIRED::".length);
-        if (/^https?:\/\//i.test(url)) {
+        if (isHttpUrl(url)) {
           setPasswordChangeUrl(url);
         } else {
-          setError("Tautan ganti password tidak valid, hubungi admin.");
+          setError(PASSWORD_CHANGE_URL_INVALID);
         }
         setPhase("login");
         setIsLoading(false);

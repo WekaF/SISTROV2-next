@@ -2,6 +2,7 @@
 "use client";
 import React, { useState } from "react";
 import { API_BASE } from "@/lib/api-client";
+import { isHttpUrl, PASSWORD_CHANGE_URL_INVALID } from "@/lib/utils";
 
 interface Props {
   username: string;
@@ -58,10 +59,10 @@ export default function MfaOtpStep({ username, companycode, onVerified, onBack, 
       });
       const data = await res.json();
       if (data.redirectUrl) {
-        if (/^https?:\/\//i.test(data.redirectUrl)) {
+        if (isHttpUrl(data.redirectUrl)) {
           setPasswordChangeUrl(data.redirectUrl);
         } else {
-          setError("Tautan ganti password tidak valid, hubungi admin.");
+          setError(PASSWORD_CHANGE_URL_INVALID);
         }
       } else if (!data.success) {
         setError(data.message || "Kode OTP tidak valid.");
