@@ -31,6 +31,7 @@ export default function SignInForm() {
   const [isChecked, setIsChecked] = useState(false);
   const [phase, setPhase] = useState<"login" | "mfa">("login");
   const [companycode, setCompanycode] = useState("");
+  const [passwordChangeUrl, setPasswordChangeUrl] = useState("");
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams?.get("callbackUrl") || "/";
@@ -99,6 +100,11 @@ export default function SignInForm() {
         setIsLoading(false);
         return;
       }
+      if (result.error.startsWith("PASSWORD_CHANGE_REQUIRED::")) {
+        setPasswordChangeUrl(result.error.slice("PASSWORD_CHANGE_REQUIRED::".length));
+        setIsLoading(false);
+        return;
+      }
       const lowerError = result.error.toLowerCase();
       const isSystemError =
         lowerError.includes("network") ||
@@ -139,6 +145,32 @@ export default function SignInForm() {
         externalError={error}
         retrying={isLoading}
       />
+    );
+  }
+
+  if (passwordChangeUrl) {
+    return (
+      <div className="flex flex-col flex-1 w-full max-w-md mx-auto text-gray-900 dark:text-white">
+        <div className="mb-8">
+          <h1 className="text-2xl font-bold text-gray-800 dark:text-white mb-2">Wajib Ganti Password</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            Akun Identik Anda mewajibkan penggantian password sebelum dapat login.
+          </p>
+        </div>
+        <a
+          href={passwordChangeUrl}
+          className="w-full py-3 text-center bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-700 hover:to-brand-600 text-white font-semibold text-sm rounded-xl"
+        >
+          Ganti Password Sekarang
+        </a>
+        <button
+          type="button"
+          onClick={() => setPasswordChangeUrl("")}
+          className="w-full mt-6 text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+        >
+          Kembali ke halaman login
+        </button>
+      </div>
     );
   }
 
