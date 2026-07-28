@@ -125,7 +125,7 @@ export const authOptions: NextAuthOptions = {
             const text = await res.text().catch(() => res.statusText);
             let errMsg = "Login gagal";
             try { errMsg = JSON.parse(text)?.error_description || text || errMsg; } catch {}
-            if (errMsg !== "MFA_REQUIRED") {
+            if (errMsg !== "MFA_REQUIRED" && !errMsg.startsWith("PASSWORD_CHANGE_REQUIRED::")) {
               await logEvent({
                 eventType: "LOGIN_FAILED",
                 username:  credentials.username,
@@ -139,6 +139,7 @@ export const authOptions: NextAuthOptions = {
           if (
             err.message &&
             err.message !== "MFA_REQUIRED" &&
+            !err.message.startsWith("PASSWORD_CHANGE_REQUIRED::") &&
             !err.message.startsWith("Login gagal") &&
             !(err.message.includes("error_description"))
           ) {
