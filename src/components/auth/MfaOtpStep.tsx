@@ -58,7 +58,11 @@ export default function MfaOtpStep({ username, companycode, onVerified, onBack, 
       });
       const data = await res.json();
       if (data.redirectUrl) {
-        setPasswordChangeUrl(/^https?:\/\//i.test(data.redirectUrl) ? data.redirectUrl : "");
+        if (/^https?:\/\//i.test(data.redirectUrl)) {
+          setPasswordChangeUrl(data.redirectUrl);
+        } else {
+          setError("Tautan ganti password tidak valid, hubungi admin.");
+        }
       } else if (!data.success) {
         setError(data.message || "Kode OTP tidak valid.");
       } else {

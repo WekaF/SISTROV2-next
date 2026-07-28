@@ -51,6 +51,13 @@ export default function SignInForm() {
         await update({ aspnetToken: json.aspnetToken });
         // Redirect back
         router.push(callbackUrl);
+      } else if (typeof json.error === "string" && json.error.startsWith("PASSWORD_CHANGE_REQUIRED::")) {
+        const url = json.error.slice("PASSWORD_CHANGE_REQUIRED::".length);
+        if (/^https?:\/\//i.test(url)) {
+          setPasswordChangeUrl(url);
+        } else {
+          setError("Tautan ganti password tidak valid, hubungi admin.");
+        }
       } else {
         setError(json.error || "Gagal login otomatis, silakan login manual.");
       }
@@ -102,7 +109,11 @@ export default function SignInForm() {
       }
       if (result.error.startsWith("PASSWORD_CHANGE_REQUIRED::")) {
         const url = result.error.slice("PASSWORD_CHANGE_REQUIRED::".length);
-        setPasswordChangeUrl(/^https?:\/\//i.test(url) ? url : "");
+        if (/^https?:\/\//i.test(url)) {
+          setPasswordChangeUrl(url);
+        } else {
+          setError("Tautan ganti password tidak valid, hubungi admin.");
+        }
         setPhase("login");
         setIsLoading(false);
         return;
