@@ -574,7 +574,163 @@ Lapor: file yang diedit/dibuat (path lengkap) + method/fungsi yang kena + ringka
 
 ---
 
-## Task 6: End-to-End Manual Verification
+## Task 6: Close Final-Review Findings (Auto-Relogin Sentinel + Silent Scheme-Check Failures)
+
+**Files:**
+- Modify: `C:\Users\weka\Indigo\SISTROV2-next\.claude\worktrees\mfa-identik-finish\src\components\auth\SignInForm.tsx`
+- Modify: `C:\Users\weka\Indigo\SISTROV2-next\.claude\worktrees\mfa-identik-finish\src\components\auth\MfaOtpStep.tsx`
+
+**Context:** Added after the final cross-task review (run after Tasks 1-5 were all individually done and approved) found two gaps that no single task's File Map covered:
+
+1. **`handleAutoRelogin` (`SignInForm.tsx:42-61`) never checks for the `PASSWORD_CHANGE_REQUIRED::` sentinel.** This function hits `/api/auth/relogin` (a *different* route from the one this plan touches — `src/app/api/auth/relogin/route.ts`, not modified by this plan and calling `/Token` directly with stored credentials, for the "Sesi Berakhir" auto-relogin dialog). That route already forwards `error_description` verbatim as `json.error` — correct on its part, matching how `auth.ts` itself behaves — but `handleAutoRelogin`'s failure branch just does `setError(json.error || "Gagal login otomatis, silakan login manual.")` with no sentinel check. Result: a user whose session expired, and who Identik has since flagged for mandatory password change, clicks "Ya, Login Lagi" and sees the literal text `PASSWORD_CHANGE_REQUIRED::https://...` in the red error box instead of the proper screen. (This mirrors the plan's whole reason for existing — Identik's password-change signal reaching a UI that doesn't know how to display it — just via a caller Tasks 1-5 didn't enumerate.)
+
+2. **Both `SignInForm.tsx` and `MfaOtpStep.tsx` fail completely silently when a `redirectUrl` fails the `https?://` scheme check** (added in Task 3/5 after the earlier review round). Today: `setPasswordChangeUrl(regexTest ? url : "")` with no `else` — if the regex fails, nothing renders and no error shows. Requires an anomalous (non-http/https) URL from Identik/backend to trigger, but recreates the exact "silent dead end" this whole feature exists to eliminate.
+
+- [ ] **Step 1: Fix `handleAutoRelogin` to recognize the sentinel**
+
+Current (`SignInForm.tsx:42-61`):
+```typescript
+  const handleAutoRelogin = async () => {
+    setReloginLoading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/auth/relogin", { method: "POST" });
+      const json = await res.json();
+      if (json.success && json.aspnetToken) {
+        // Update the NextAuth session client-side with the new token
+        await update({ aspnetToken: json.aspnetToken });
+        // Redirect back
+        router.push(callbackUrl);
+      } else {
+        setError(json.error || "Gagal login otomatis, silakan login manual.");
+      }
+    } catch (err) {
+      setError("Terjadi kesalahan sistem, silakan login manual.");
+    } finally {
+      setReloginLoading(false);
+    }
+  };
+```
+Change to:
+```typescript
+  const handleAutoRelogin = async () => {
+    setReloginLoading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/auth/relogin", { method: "POST" });
+      const json = await res.json();
+      if (json.success && json.aspnetToken) {
+        // Update the NextAuth session client-side with the new token
+        await update({ aspnetToken: json.aspnetToken });
+        // Redirect back
+        router.push(callbackUrl);
+      } else if (typeof json.error === "string" && json.error.startsWith("PASSWORD_CHANGE_REQUIRED::")) {
+        const url = json.error.slice("PASSWORD_CHANGE_REQUIRED::".length);
+        setPasswordChangeUrl(/^https?:\/\//i.test(url) ? url : "");
+      } else {
+        setError(json.error || "Gagal login otomatis, silakan login manual.");
+      }
+    } catch (err) {
+      setError("Terjadi kesalahan sistem, silakan login manual.");
+    } finally {
+      setReloginLoading(false);
+    }
+  };
+```
+`passwordChangeUrl`/`setPasswordChangeUrl` already exist (Task 3) — this reuses the same state and the same render block, no new UI needed.
+
+- [ ] **Step 2: Add a visible error on scheme-check failure, `SignInForm.tsx`**
+
+Current (`SignInForm.tsx:103-109`, after Task 3+fix):
+```tsx
+      if (result.error.startsWith("PASSWORD_CHANGE_REQUIRED::")) {
+        const url = result.error.slice("PASSWORD_CHANGE_REQUIRED::".length);
+        setPasswordChangeUrl(/^https?:\/\//i.test(url) ? url : "");
+        setPhase("login");
+        setIsLoading(false);
+        return;
+      }
+```
+Change to:
+```tsx
+      if (result.error.startsWith("PASSWORD_CHANGE_REQUIRED::")) {
+        const url = result.error.slice("PASSWORD_CHANGE_REQUIRED::".length);
+        if (/^https?:\/\//i.test(url)) {
+          setPasswordChangeUrl(url);
+        } else {
+          setError("Tautan ganti password tidak valid, hubungi admin.");
+        }
+        setPhase("login");
+        setIsLoading(false);
+        return;
+      }
+```
+
+- [ ] **Step 3: Same fix in the new `handleAutoRelogin` branch from Step 1**
+
+Update Step 1's new branch to match:
+```typescript
+      } else if (typeof json.error === "string" && json.error.startsWith("PASSWORD_CHANGE_REQUIRED::")) {
+        const url = json.error.slice("PASSWORD_CHANGE_REQUIRED::".length);
+        if (/^https?:\/\//i.test(url)) {
+          setPasswordChangeUrl(url);
+        } else {
+          setError("Tautan ganti password tidak valid, hubungi admin.");
+        }
+      } else {
+```
+
+- [ ] **Step 4: Add a visible error on scheme-check failure, `MfaOtpStep.tsx`**
+
+Current (`MfaOtpStep.tsx:60-66`, after Task 5):
+```typescript
+      const data = await res.json();
+      if (data.redirectUrl) {
+        setPasswordChangeUrl(/^https?:\/\//i.test(data.redirectUrl) ? data.redirectUrl : "");
+      } else if (!data.success) {
+        setError(data.message || "Kode OTP tidak valid.");
+      } else {
+        onVerified(data.mfaToken);
+      }
+```
+Change to:
+```typescript
+      const data = await res.json();
+      if (data.redirectUrl) {
+        if (/^https?:\/\//i.test(data.redirectUrl)) {
+          setPasswordChangeUrl(data.redirectUrl);
+        } else {
+          setError("Tautan ganti password tidak valid, hubungi admin.");
+        }
+      } else if (!data.success) {
+        setError(data.message || "Kode OTP tidak valid.");
+      } else {
+        onVerified(data.mfaToken);
+      }
+```
+
+- [ ] **Step 5: Verify TypeScript compiles**
+
+```bash
+cd C:\Users\weka\Indigo\SISTROV2-next\.claude\worktrees\mfa-identik-finish
+npx tsc --noEmit
+```
+Expected: no errors.
+
+- [ ] **Step 6: Commit**
+
+```bash
+git add src/components/auth/SignInForm.tsx src/components/auth/MfaOtpStep.tsx
+git commit -m "fix(auth): handle password-change sentinel in auto-relogin, show error on invalid redirect URL"
+```
+
+- [ ] **Step 7: Report ke user**
+
+Lapor: file yang diedit (path lengkap) + method/fungsi yang kena + ringkas perubahan (1-3 kalimat).
+
+---
+
+## Task 7: End-to-End Manual Verification
 
 Requires both worktrees' backends/frontends running against each other:
 ```bash
@@ -610,6 +766,16 @@ Needs one real non-Identik test account, and a real Identik test account — ide
   1. Same as Scenario B, but enter an incorrect code.
   2. Should still show "Kode OTP tidak valid." and allow retry — confirms Task 5's new `redirectUrl` branch didn't disturb the existing failure path.
 
+- [ ] **Scenario F: OTP verified correctly, but the completing `/Token` retry independently discovers password-change-required**
+
+Added after the final cross-task review found this is the *only* scenario that actually exercises `SignInForm.tsx`'s `setPhase("login")` reset (Task 3's fix for the Critical bug its own code review found) — Scenarios C and D don't touch this interaction at all, since C fires while `phase` is still `"login"` and D is handled entirely inside `MfaOtpStep`'s own local state, never reaching `SignInForm.doSignIn`.
+
+**Why this is a distinct, real path (not a duplicate of C/D):** `handleMfaVerified` → `doSignIn(companycode, mfaToken)` re-runs the *entire* `/Token` → `GrantResourceOwnerCredentials` → `_mfaService.LoginAsync` chain a second time — confirmed `credentials.mfaToken` is never read anywhere in `auth.ts`'s `authorize()`, so this retry is request-identical to the first call and can independently hit Identik's login-check 203 path even though the *separate* OTP-verify call (Scenario D's path) reported success.
+
+  1. Log in with an Identik account, device not remembered, complete OTP successfully — but the account is (or becomes, between the OTP-verify call and the retry) flagged by Identik for mandatory password change on its *login* check specifically (not its verify check).
+  2. If no live Identik account naturally exhibits this split state, simulate it: temporarily stub `MfaService.LoginAsync` in a debugger so its **first** invocation (during the initial `MFA_REQUIRED` detection) returns `IsMfaRequired=true`, and its **second** invocation (the post-OTP retry) returns the 203/`RedirectUrl` case.
+  3. Should show the "Wajib Ganti Password" screen (Task 3), not a frozen/idle-looking OTP screen with no error and no way forward.
+
 - [ ] **Step: Report ke user**
 
 Lapor: skenario mana yang lolos manual test, mana yang di-skip (dan kenapa — misalnya gak ada akun test yang lagi wajib ganti password), plus file/method yang kena di seluruh task di atas.
@@ -622,6 +788,7 @@ Lapor: skenario mana yang lolos manual test, mana yang di-skip (dan kenapa — m
 - `sendotpmethod`/`verifyotp`'s "strip everything before the first underscore" username handling is unchanged — still a footgun only if a bare username ever contains an underscore (not the case for NIK-based Identik usernames today).
 - The `IsIdentik` gate looks up `AspNetUsers` by `username1` alone, no company-code disambiguation — unchanged, still flagged for hardening if a person ever holds both an Identik-flagged row and a Transport row under the same bare username.
 - This plan does not address why `feature/manager-hierarchy-mapping` and `feature/mfa-parity-sistronext` ended up stranded relative to `prod-v2` in the first place, or reconcile the four-way branch divergence (`main`/`prod`/`Prod-1`/`prod-v2`) — only the specific MFA commits were recovered. Worth a separate conversation with whoever owns branch hygiene here.
+- **Deployment ordering (found by the final cross-task review, not present in the original plan text):** ship the frontend (Tasks 2-5) together with or before the backend (Task 1) — never the backend alone first. Reason: before this plan, a 203 at initial login fell through to `SignInForm.tsx`'s generic fallback showing `mfaResult.Message` (e.g. "Wajib Ganti Password.") — plain but human-readable. If Task 1 ships alone, that same 203 now produces `error_description: "PASSWORD_CHANGE_REQUIRED::<url>"`, and an old frontend that doesn't recognize the prefix shows that *raw sentinel string and the full embedded URL* verbatim in the on-screen error box — worse than before this plan, not just unchanged. The OTP-verify path (`MfaController.VerifyOtp`, already deployed prior to this plan) doesn't carry the same risk since it always supplies a separate human-readable `Message` alongside `RedirectUrl`.
 
 ---
 
@@ -632,3 +799,5 @@ Lapor: skenario mana yang lolos manual test, mana yang di-skip (dan kenapa — m
 **Placeholder scan:** No TBD/TODO; every step has complete, runnable code matching the actual current file contents read this session (both repos, both worktrees).
 
 **Type consistency:** The `PASSWORD_CHANGE_REQUIRED::` sentinel is produced once (Task 1, C#) and consumed once (Task 3, TSX) via `.slice()` on the exact same prefix string — verified character-for-character identical in both tasks. `data.RedirectUrl` (Task 4, reading the ASP.NET response) vs `redirectUrl` (Task 4's own re-emission to the browser, and Task 5's consumption of it) are deliberately different casings at the deliberate boundary — ASP.NET's PascalCase in, this route's own camelCase JSON contract out — not a typo.
+
+**Addendum (post-implementation):** Tasks 1-5 were implemented and each individually passed spec-compliance + code-quality review (including two review-driven fixes not in the original plan text: `SignInForm.tsx`'s `setPhase("login")` reset and the `https?://` scheme validation in both password-change branches, the latter incorporated into Task 5 from the start once Task 3's review surfaced it). A final cross-task review then found two additional gaps invisible to any single task's File Map — `handleAutoRelogin` never checking the sentinel, and both password-change branches failing silently on a scheme-check rejection — plus a missing manual-test scenario (the `setPhase` fix had no scenario actually exercising it) and a deployment-ordering constraint. Task 6 (closing the two code gaps) and Task 7's new Scenario F were added in response; the deployment-ordering note was added to Known Limitations. This addendum exists so a reader of this plan after the fact can see it reflects what was actually built and reviewed, not just the original design.
