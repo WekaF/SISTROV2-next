@@ -59,6 +59,10 @@ export async function POST(request: Request) {
 
     const data = await res.json();
 
+    if (data.RedirectUrl) {
+      return NextResponse.json({ success: false, redirectUrl: data.RedirectUrl });
+    }
+
     if (!data.success) {
       return NextResponse.json({ success: false, message: data.message ?? "Kode OTP tidak valid." });
     }
