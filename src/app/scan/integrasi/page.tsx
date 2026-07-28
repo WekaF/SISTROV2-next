@@ -256,7 +256,7 @@ export default function IntegrasiTiketPage() {
         <div className="flex flex-col lg:flex-row gap-6">
 
           <div className="flex-1 space-y-6">
-            <h1 className="text-2xl font-black text-slate-800 uppercase tracking-tight flex items-center gap-3">
+            <h1 className="text-2xl font-black text-slate-800 dark:text-white uppercase tracking-tight flex items-center gap-3">
               <Database className="h-7 w-7 text-primary" />
               Integrasi Tiket SISTRO & DO
             </h1>
@@ -276,8 +276,8 @@ export default function IntegrasiTiketPage() {
               </Card>
             )}
 
-            <Card className={`transition-all border-2 ${ticketStatus === 'success' ? 'border-emerald-500/30' : 'border-slate-200'}`}>
-              <CardHeader className="bg-slate-50/50 pb-4 border-b">
+            <Card className={`transition-all border-2 ${ticketStatus === 'success' ? 'border-emerald-500/30' : 'border-slate-200 dark:border-slate-800'} dark:bg-slate-900/40 shadow-sm`}>
+              <CardHeader className="bg-slate-50/50 dark:bg-slate-800/50 pb-4 border-b dark:border-slate-800/60">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className={`p-2 rounded-lg ${ticketStatus === 'success' ? 'bg-emerald-500' : 'bg-slate-800'} text-white`}>
@@ -302,7 +302,7 @@ export default function IntegrasiTiketPage() {
                       ref={ticketInputRef}
                       type="text"
                       placeholder="BOOKINGNO / SCAN..."
-                      className="w-full h-12 pl-4 pr-12 text-lg font-mono font-bold tracking-wider uppercase bg-slate-100 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-primary transition-all"
+                      className="w-full h-12 pl-4 pr-12 text-lg font-mono font-bold tracking-wider uppercase bg-slate-100 dark:bg-black/40 border-2 border-slate-200 dark:border-slate-700/50 dark:text-white rounded-xl focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
                       value={bookingNo}
                       onChange={(e) => setBookingNo(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleVerifyTicket()}
@@ -320,7 +320,7 @@ export default function IntegrasiTiketPage() {
                   <Button
                     onClick={() => handleVerifyTicket()}
                     disabled={isTicketLoading || !bookingNo}
-                    className="h-12 px-6 rounded-xl font-bold gap-2"
+                    className="h-12 px-6 rounded-xl font-bold gap-2 bg-slate-800 dark:bg-primary text-white hover:bg-slate-700 dark:hover:bg-primary/90 disabled:opacity-50"
                   >
                     {isTicketLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
                     CEK
@@ -328,18 +328,18 @@ export default function IntegrasiTiketPage() {
                 </div>
 
                 {ticketData && (
-                  <div className="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-100 animate-in fade-in">
+                  <div className="grid grid-cols-2 gap-4 bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-800 animate-in fade-in">
                     <div>
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Transportir</span>
-                      <div className="text-sm font-bold text-slate-700 truncate">{ticketData.transportString}</div>
+                      <div className="text-sm font-bold text-slate-700 dark:text-slate-200 truncate">{ticketData.transportString}</div>
                     </div>
                     <div>
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Armada / Driver</span>
-                      <div className="text-sm font-bold text-slate-700 truncate">{ticketData.nopol} - {ticketData.driver}</div>
+                      <div className="text-sm font-bold text-slate-700 dark:text-slate-200 truncate">{ticketData.nopol} - {ticketData.driver}</div>
                     </div>
-                    <div className="col-span-2 pt-2 border-t border-slate-200">
+                    <div className="col-span-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Detail Muatan</span>
-                      <div className="text-sm font-bold text-slate-700">
+                      <div className="text-sm font-bold text-slate-700 dark:text-slate-200">
                         {ticketData.produkString} ({ticketData.qty} TON) - {ticketData.tujuan}
                       </div>
                     </div>
@@ -348,8 +348,8 @@ export default function IntegrasiTiketPage() {
               </CardContent>
             </Card>
 
-            <Card className={`transition-all border-2 ${doStatus === 'success' ? 'border-emerald-500/30' : 'border-slate-200'}`}>
-              <CardHeader className="bg-slate-50/50 pb-4 border-b">
+            <Card className={`transition-all border-2 ${doStatus === 'success' ? 'border-emerald-500/30' : 'border-slate-200 dark:border-slate-800'} dark:bg-slate-900/40 shadow-sm`}>
+              <CardHeader className="bg-slate-50/50 dark:bg-slate-800/50 pb-4 border-b dark:border-slate-800/60">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className={`p-2 rounded-lg ${doStatus === 'success' ? 'bg-emerald-500' : 'bg-slate-800'} text-white`}>
@@ -374,7 +374,7 @@ export default function IntegrasiTiketPage() {
                       ref={doInputRef}
                       type="text"
                       placeholder="NOMOR DO / SCAN..."
-                      className="w-full h-12 pl-4 pr-12 text-lg font-mono font-bold tracking-wider uppercase bg-slate-100 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-primary transition-all"
+                      className="w-full h-12 pl-4 pr-12 text-lg font-mono font-bold tracking-wider uppercase bg-slate-100 dark:bg-black/40 border-2 border-slate-200 dark:border-slate-700/50 dark:text-white rounded-xl focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
                       value={doNo}
                       onChange={(e) => setDoNo(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleVerifyDo()}
@@ -392,7 +392,7 @@ export default function IntegrasiTiketPage() {
                   <Button
                     onClick={() => handleVerifyDo()}
                     disabled={isDoLoading || !doNo}
-                    className="h-12 px-6 rounded-xl font-bold gap-2"
+                    className="h-12 px-6 rounded-xl font-bold gap-2 bg-slate-800 dark:bg-primary text-white hover:bg-slate-700 dark:hover:bg-primary/90 disabled:opacity-50"
                   >
                     {isDoLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
                     CEK
@@ -400,18 +400,18 @@ export default function IntegrasiTiketPage() {
                 </div>
 
                 {doData && (
-                  <div className="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-100 animate-in fade-in">
+                  <div className="grid grid-cols-2 gap-4 bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-800 animate-in fade-in">
                     <div>
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">No DO</span>
-                      <div className="text-sm font-bold text-slate-700 truncate">{doData.do_number}</div>
+                      <div className="text-sm font-bold text-slate-700 dark:text-slate-200 truncate">{doData.do_number}</div>
                     </div>
                     <div>
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Tanggal</span>
-                      <div className="text-sm font-bold text-slate-700 truncate">{doData.do_date || "-"}</div>
+                      <div className="text-sm font-bold text-slate-700 dark:text-slate-200 truncate">{doData.do_date || "-"}</div>
                     </div>
-                    <div className="col-span-2 pt-2 border-t border-slate-200">
+                    <div className="col-span-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Rute DO</span>
-                      <div className="text-sm font-bold text-slate-700">
+                      <div className="text-sm font-bold text-slate-700 dark:text-slate-200">
                         {doData.source_plant} → {doData.dest_plant}
                       </div>
                     </div>
@@ -489,12 +489,12 @@ export default function IntegrasiTiketPage() {
               </CardContent>
             </Card>
 
-            <Card className="border-none shadow-sm bg-blue-50/50">
+            <Card className="border-none shadow-sm bg-blue-50/50 dark:bg-blue-900/20">
               <CardContent className="p-4 space-y-3">
-                <div className="flex items-center gap-2 text-blue-800 font-bold text-xs uppercase tracking-tight">
+                <div className="flex items-center gap-2 text-blue-800 dark:text-blue-400 font-bold text-xs uppercase tracking-tight">
                   <Info className="h-4 w-4" /> Bantuan
                 </div>
-                <p className="text-[11px] text-blue-600 leading-relaxed">
+                <p className="text-[11px] text-blue-600 dark:text-blue-300 leading-relaxed">
                   Lakukan pemindaian atau input manual pada kedua kolom di kiri.
                   Sistem akan melakukan verifikasi real-time ke database SISTRO dan APG.
                   Setelah kedua data valid, tombol integrasi akan aktif untuk menghubungkan Tiket dengan Nomor DO.

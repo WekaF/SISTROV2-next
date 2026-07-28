@@ -159,7 +159,6 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const { header, wilayah, areas, shifts, _meta } = await req.json()
     const wilayahIds: Record<string, number> = _meta?.wilayahIds || {}
     const areaIds: Record<string, number> = _meta?.areaIds || {}
-    const areaScopes: Record<string, string> = _meta?.areaScopes || {}
     const shiftNumericIds: Record<string, Record<string, number>> = _meta?.shiftNumericIds || {}
 
     // Fetch area scopes from ASP.NET to map area abbrev -> wilayah abbrev and tipe
@@ -202,11 +201,20 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 
     const bagianPayload = Object.entries(areas as Record<string, number>).map(([uniqueId, kuota]) => {
       let parts = uniqueId.split('::')
+      const scope = parts[0]
       const abbrev = parts.length > 1 ? parts.slice(1).join('::') : uniqueId
       return {
         id: String(areaIds[uniqueId] || ""),
         id_area: abbrev,
-        scope: areaScopes[uniqueId] || "",
+        // NOTE: scope must come from uniqueId itself (self-contained), not from
+        // client-echoed _meta.areaScopes -- that map only has entries for areas
+        // that already had a DB row before this edit. For an area given a value
+        // for the first time (e.g. Sales Order left at 0 since creation), the
+        // meta lookup was empty -> scope defaulted to "" -> ASP.NET's
+        // `e.scope == i.id_wilayah` match silently failed -> the whole area
+        // (bagian + shift rows) was skipped with no error, while UpdateWizard
+        // still returned success.
+        scope,
         value: Number(kuota),
       }
     })

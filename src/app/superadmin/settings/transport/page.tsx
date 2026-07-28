@@ -228,13 +228,6 @@ export default function TransportMasterPage() {
             Manajemen vendor transportir dan akun pengguna di ekosistem SISTRO.
           </p>
         </div>
-        <Button
-          className="bg-brand-500 hover:bg-brand-600 shadow-lg shadow-brand-500/20"
-          onClick={() => { setFormMode("add"); setFormData({}); setIsFormOpen(true); }}
-        >
-          <Plus className="h-4 w-4 mr-2" />
-          Tambah Vendor
-        </Button>
       </div>
 
       {/* Stats */}

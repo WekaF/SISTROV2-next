@@ -9,7 +9,6 @@ import {
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import dynamic from "next/dynamic";
 import OverdueTicketsModal from "@/components/dashboard/OverdueTicketsModal";
-import NetworkStatusBadge from "@/components/header/NetworkStatusBadge";
 
 const Chart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
@@ -96,7 +95,7 @@ export default function StaffAreaDashboard() {
   const gudangOptions: any = {
     chart: { type: "bar", toolbar: { show: false }, fontFamily: "inherit" },
     plotOptions: { bar: { horizontal: true, borderRadius: 4, distributed: true } },
-    colors: ["#3C50E0","#10B981","#F59E0B","#EF4444","#8B5CF6","#EC4899","#36B9CC","#858796"],
+    colors: ["#3C50E0", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6", "#EC4899", "#36B9CC", "#858796"],
     xaxis: { categories: gudangCategories, labels: { style: { fontSize: "11px" } } },
     yaxis: { labels: { style: { fontSize: "11px" } } },
     legend: { show: false },
@@ -147,11 +146,11 @@ export default function StaffAreaDashboard() {
   };
   const realisasiSeries = chartData && Array.isArray(chartData.json)
     ? [
-        { name: "Kuota",   type: "area", data: chartData.json.map(d => d?.kuota ?? 0)  },
-        { name: "Shift 1", type: "bar",  data: chartData.json.map(d => d?.shift1 ?? 0) },
-        { name: "Shift 2", type: "bar",  data: chartData.json.map(d => d?.shift2 ?? 0) },
-        { name: "Shift 3", type: "bar",  data: chartData.json.map(d => d?.shift3 ?? 0) },
-      ]
+      { name: "Kuota", type: "area", data: chartData.json.map(d => d?.kuota ?? 0) },
+      { name: "Shift 1", type: "bar", data: chartData.json.map(d => d?.shift1 ?? 0) },
+      { name: "Shift 2", type: "bar", data: chartData.json.map(d => d?.shift2 ?? 0) },
+      { name: "Shift 3", type: "bar", data: chartData.json.map(d => d?.shift3 ?? 0) },
+    ]
     : [];
 
   if (loading) {
@@ -159,7 +158,7 @@ export default function StaffAreaDashboard() {
       <div className="space-y-5 p-1 animate-pulse">
         <div className="h-48 bg-slate-200 dark:bg-slate-800 rounded-2xl" />
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {[1,2,3,4].map(i => <div key={i} className="h-28 bg-slate-200 dark:bg-slate-800 rounded-2xl" />)}
+          {[1, 2, 3, 4].map(i => <div key={i} className="h-28 bg-slate-200 dark:bg-slate-800 rounded-2xl" />)}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div className="lg:col-span-8 h-64 bg-slate-200 dark:bg-slate-800 rounded-2xl" />
@@ -200,7 +199,6 @@ export default function StaffAreaDashboard() {
             Operasional{stats?.companyCode ? ` — ${stats.companyCode}` : ""}
           </h2>
           <div className="flex items-center gap-2 mt-1.5">
-            <NetworkStatusBadge />
             {mounted && streamLastUpdated && (
               <span className="text-xs text-gray-400">Update: {streamLastUpdated.toLocaleTimeString("id-ID")}</span>
             )}
@@ -367,7 +365,7 @@ export default function StaffAreaDashboard() {
             {shiftSeries.some(v => v > 0) && (
               <div className="grid grid-cols-3 text-center mt-2 gap-2">
                 {[
-                  { label: "Pagi",  val: shiftSeries[0], color: "text-amber-500" },
+                  { label: "Pagi", val: shiftSeries[0], color: "text-amber-500" },
                   { label: "Siang", val: shiftSeries[1], color: "text-blue-500" },
                   { label: "Malam", val: shiftSeries[2], color: "text-slate-600 dark:text-slate-300" },
                 ].map(s => (

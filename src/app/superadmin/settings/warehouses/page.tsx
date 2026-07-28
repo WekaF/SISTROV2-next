@@ -321,10 +321,7 @@ export default function WarehouseMasterPage() {
               {syncMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
               Sync APG
            </Button>
-           <Button className="bg-brand-500 hover:bg-brand-600 shadow-lg shadow-brand-500/20">
-              <Plus className="h-4 w-4 mr-2" />
-              Tambah Gudang
-           </Button>
+
         </div>
       </div>
 

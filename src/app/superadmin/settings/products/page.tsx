@@ -300,13 +300,7 @@ export default function ProductMasterPage() {
             {syncMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Database className="h-4 w-4" />}
             {syncMutation.isPending ? "Syncing..." : "Sinkronasi APG"}
           </Button>
-          <Button
-            className="bg-brand-500 hover:bg-brand-600 shadow-lg shadow-brand-500/20"
-            onClick={() => setShowAddModal(true)}
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            Tambah Produk
-          </Button>
+
         </div>
       </div>
 

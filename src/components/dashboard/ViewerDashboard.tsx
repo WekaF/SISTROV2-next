@@ -31,7 +31,6 @@ import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { useDashboardStream } from "@/hooks/use-dashboard-stream";
 import { useCompany } from "@/context/CompanyContext";
 import { useApi } from "@/hooks/use-api";
-import NetworkStatusBadge from "@/components/header/NetworkStatusBadge";
 
 // Dynamic import for Leaflet Map to avoid SSR compilation issues
 const InteractiveLeafletMap = dynamic(
@@ -1073,7 +1072,6 @@ export default function ViewerDashboard() {
             {"Monitoring Dashboard Pupuk Indonesia Group"}
           </p>
           <div className="flex items-center gap-2 mt-2">
-            <NetworkStatusBadge />
             {mounted && streamLastUpdated && (
               <span className="text-xs text-gray-400">
                 Update: {streamLastUpdated.toLocaleTimeString("id-ID")}

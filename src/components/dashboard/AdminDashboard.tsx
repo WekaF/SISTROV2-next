@@ -8,7 +8,6 @@ import {
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { useDashboardStream } from "@/hooks/use-dashboard-stream";
 import ActivityMonitorPanel from "@/components/dashboard/ActivityMonitorPanel";
-import NetworkStatusBadge from "@/components/header/NetworkStatusBadge";
 
 const InteractiveLeafletMap = dynamic(() => import("./InteractiveLeafletMap"), {
   ssr: false,
@@ -349,7 +348,7 @@ export const AdminDashboard = () => {
             Monitoring global seluruh plant, antrian, kinerja logistik, dan log sistem.
           </p>
           <div className="flex items-center gap-2 mt-2">
-            <NetworkStatusBadge />
+
             {mounted && lastUpdated && (
               <span className="text-xs text-gray-400">Update: {lastUpdated.toLocaleTimeString("id-ID")}</span>
             )}
