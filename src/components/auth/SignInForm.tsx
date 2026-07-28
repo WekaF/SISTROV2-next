@@ -101,7 +101,9 @@ export default function SignInForm() {
         return;
       }
       if (result.error.startsWith("PASSWORD_CHANGE_REQUIRED::")) {
-        setPasswordChangeUrl(result.error.slice("PASSWORD_CHANGE_REQUIRED::".length));
+        const url = result.error.slice("PASSWORD_CHANGE_REQUIRED::".length);
+        setPasswordChangeUrl(/^https?:\/\//i.test(url) ? url : "");
+        setPhase("login");
         setIsLoading(false);
         return;
       }
