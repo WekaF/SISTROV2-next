@@ -4,6 +4,7 @@ import path from "path";
 const ASPNET_URL = process.env.ASPNET_API_URL || "https://sistro-dev.pupuk-indonesia.com";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   turbopack: {
     root: path.resolve(__dirname),
     rules: {
